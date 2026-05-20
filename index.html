@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Pod-8 Banking App — Technical Documentation</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --navy:       #0f1f3d;
+    --blue:       #1a3a6b;
+    --mid:        #2e6db4;
+    --accent:     #3b9edd;
+    --teal:       #0d9488;
+    --gold:       #f0a500;
+    --bg:         #f4f7fb;
+    --card:       #ffffff;
+    --text:       #1a2640;
+    --muted:      #5a6a84;
+    --border:     #d5e2f0;
+    --highlight:  #e8f2fc;
+    --sidebar-w:  300px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Outfit', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    overflow-x: hidden;
+  }
+
+  /* ── SIDEBAR ── */
+  #sidebar {
+    width: var(--sidebar-w);
+    min-height: 100vh;
+    background: var(--navy);
+    position: fixed;
+    top: 0; left: 0;
+    display: flex;
+    flex-direction: column;
+    z-index: 100;
+    overflow-y: auto;
+    transition: transform .3s ease;
+  }
+
+  .sidebar-logo {
+    padding: 28px 24px 20px;
+    border-bottom: 1px solid rgba(255,255,255,.08);
+  }
+  .sidebar-logo .badge {
+    display: inline-block;
+    background: var(--gold);
+    color: var(--navy);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    padding: 3px 8px;
+    border-radius: 3px;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+  .sidebar-logo h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px;
+    color: #fff;
+    line-height: 1.3;
+  }
+  .sidebar-logo p {
+    font-size: 11px;
+    color: rgba(255,255,255,.4);
+    margin-top: 6px;
+    letter-spacing: .5px;
+  }
+
+  .nav-section-label {
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,.3);
+    padding: 20px 24px 8px;
+    font-weight: 600;
+  }
+
+  .nav-team {
+    margin-bottom: 4px;
+  }
+
+  .nav-team-btn {
+    width: 100%;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 10px 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: rgba(255,255,255,.75);
+    font-family: 'Outfit', sans-serif;
+    font-size: 13.5px;
+    font-weight: 500;
+    text-align: left;
+    transition: all .2s;
+    border-left: 3px solid transparent;
+  }
+  .nav-team-btn:hover { background: rgba(255,255,255,.06); color: #fff; }
+  .nav-team-btn.active {
+    background: rgba(46,109,180,.25);
+    border-left-color: var(--accent);
+    color: #fff;
+  }
+  .nav-team-btn .team-icon {
+    width: 28px; height: 28px;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  .nav-team-btn .chevron {
+    margin-left: auto;
+    font-size: 10px;
+    transition: transform .25s;
+    opacity: .5;
+  }
+  .nav-team-btn.open .chevron { transform: rotate(90deg); }
+
+  .nav-sub {
+    display: none;
+    padding: 0 0 6px 0;
+  }
+  .nav-sub.open { display: block; }
+  .nav-sub-item {
+    display: block;
+    width: 100%;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 7px 24px 7px 62px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 12.5px;
+    color: rgba(255,255,255,.45);
+    text-align: left;
+    transition: color .2s;
+    border-left: 3px solid transparent;
+    position: relative;
+  }
+  .nav-sub-item::before {
+    content: '';
+    position: absolute;
+    left: 45px;
+    top: 50%; transform: translateY(-50%);
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.2);
+  }
+  .nav-sub-item:hover { color: rgba(255,255,255,.8); }
+  .nav-sub-item.active {
+    color: var(--accent);
+    border-left-color: var(--accent);
+  }
+  .nav-sub-item.active::before { background: var(--accent); }
+
+  .sidebar-footer {
+    margin-top: auto;
+    padding: 20px 24px;
+    border-top: 1px solid rgba(255,255,255,.07);
+    font-size: 11px;
+    color: rgba(255,255,255,.25);
+    line-height: 1.6;
+  }
+
+  /* ── MAIN CONTENT ── */
+  #main {
+    margin-left: var(--sidebar-w);
+    flex: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Top bar */
+  #topbar {
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .breadcrumb {
+    font-size: 13px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .breadcrumb span { color: var(--mid); font-weight: 500; }
+  .topbar-tag {
+    font-size: 11px;
+    background: var(--highlight);
+    color: var(--mid);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-weight: 600;
+    letter-spacing: .5px;
+  }
+
+  /* Content area */
+  #content {
+    padding: 48px 56px;
+    max-width: 960px;
+    animation: fadeIn .35s ease;
+  }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:none; } }
+
+  /* Hero banner for each team */
+  .team-hero {
+    border-radius: 14px;
+    padding: 36px 40px;
+    margin-bottom: 36px;
+    position: relative;
+    overflow: hidden;
+  }
+  .team-hero::before {
+    content: attr(data-icon);
+    position: absolute;
+    right: 32px; top: 50%;
+    transform: translateY(-50%);
+    font-size: 80px;
+    opacity: .12;
+  }
+  .team-hero .hero-label {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-weight: 700;
+    margin-bottom: 10px;
+    opacity: .7;
+  }
+  .team-hero h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 32px;
+    line-height: 1.2;
+    margin-bottom: 10px;
+  }
+  .team-hero p {
+    font-size: 14px;
+    opacity: .75;
+    max-width: 560px;
+    line-height: 1.65;
+  }
+
+  .hero-arch  { background: linear-gradient(135deg,#1a3a6b,#2e6db4); color:#fff; }
+  .hero-infra { background: linear-gradient(135deg,#0d4a3a,#0d9488); color:#fff; }
+  .hero-app   { background: linear-gradient(135deg,#4a1a6b,#7c3aed); color:#fff; }
+  .hero-dep   { background: linear-gradient(135deg,#6b3a0d,#d97706); color:#fff; }
+  .hero-exec  { background: linear-gradient(135deg,#0f1f3d,#1a3a6b); color:#fff; }
+
+  /* Section cards */
+  .section-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 20px;
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(0,0,0,.04);
+  }
+
+  .section-toggle {
+    width: 100%;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    text-align: left;
+    transition: background .2s;
+  }
+  .section-toggle:hover { background: var(--highlight); }
+  .section-toggle.open { background: var(--highlight); }
+
+  .section-toggle .s-icon {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .section-toggle h3 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    flex: 1;
+  }
+  .section-toggle .s-chevron {
+    font-size: 12px;
+    color: var(--muted);
+    transition: transform .25s;
+  }
+  .section-toggle.open .s-chevron { transform: rotate(180deg); }
+
+  .section-body {
+    display: none;
+    padding: 0 24px 24px;
+    border-top: 1px solid var(--border);
+    animation: fadeIn .2s ease;
+  }
+  .section-body.open { display: block; }
+
+  /* Typography inside sections */
+  .section-body p {
+    font-size: 14px;
+    line-height: 1.75;
+    color: var(--muted);
+    margin: 16px 0 12px;
+  }
+  .section-body ul {
+    list-style: none;
+    margin: 12px 0;
+  }
+  .section-body ul li {
+    font-size: 14px;
+    color: var(--muted);
+    padding: 6px 0 6px 20px;
+    position: relative;
+    line-height: 1.65;
+  }
+  .section-body ul li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    font-size: 12px;
+  }
+
+  /* Sub-heading inside section */
+  .sub-h {
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: var(--mid);
+    margin: 22px 0 10px;
+  }
+
+  /* Info table */
+  .info-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 13.5px;
+  }
+  .info-table th {
+    background: var(--navy);
+    color: #fff;
+    padding: 10px 14px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 12px;
+    letter-spacing: .5px;
+  }
+  .info-table th:first-child { border-radius: 6px 0 0 0; }
+  .info-table th:last-child  { border-radius: 0 6px 0 0; }
+  .info-table td {
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--border);
+    color: var(--muted);
+    vertical-align: top;
+  }
+  .info-table tr:nth-child(even) td { background: var(--highlight); }
+  .info-table tr:last-child td { border-bottom: none; }
+  .info-table td:first-child { font-weight: 500; color: var(--text); }
+
+  /* Status badge */
+  .badge-ok {
+    display: inline-block;
+    background: #dcfce7;
+    color: #166534;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 20px;
+  }
+
+  /* Code block */
+  .code-block {
+    background: var(--navy);
+    color: #7dd3fc;
+    font-family: 'DM Mono', monospace;
+    font-size: 12.5px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    margin: 12px 0;
+    overflow-x: auto;
+    line-height: 1.7;
+  }
+
+  /* Callout */
+  .callout {
+    border-left: 3px solid var(--accent);
+    background: var(--highlight);
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+    font-size: 13.5px;
+    color: var(--text);
+    line-height: 1.65;
+  }
+  .callout strong { color: var(--mid); }
+
+  /* Step list */
+  .step-list { counter-reset: steps; list-style: none; margin: 12px 0; }
+  .step-list li {
+    counter-increment: steps;
+    padding: 8px 0 8px 42px;
+    position: relative;
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.6;
+    border-bottom: 1px dashed var(--border);
+  }
+  .step-list li:last-child { border-bottom: none; }
+  .step-list li::before {
+    content: counter(steps);
+    position: absolute;
+    left: 0; top: 8px;
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: var(--mid);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* Issue card */
+  .issue-card {
+    border: 1px solid #fecaca;
+    background: #fff5f5;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 10px 0;
+  }
+  .issue-card .issue-title { font-weight: 600; color: #b91c1c; font-size: 13.5px; margin-bottom: 6px; }
+  .issue-card .issue-fix { font-size: 13px; color: var(--muted); }
+  .issue-card .fix-label {
+    display: inline-block;
+    background: #dcfce7;
+    color: #166534;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 3px;
+    margin-right: 6px;
+    letter-spacing: 1px;
+  }
+
+  /* Home / overview page */
+  .overview-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin: 28px 0;
+  }
+  .overview-card {
+    border: 1px solid var(--border);
+    background: var(--card);
+    border-radius: 12px;
+    padding: 22px;
+    cursor: pointer;
+    transition: all .2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .overview-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,.08); }
+  .overview-card .oc-icon { font-size: 28px; margin-bottom: 12px; }
+  .overview-card h3 { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+  .overview-card p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+  .overview-card .oc-arrow {
+    position: absolute;
+    bottom: 18px; right: 18px;
+    font-size: 18px;
+    color: var(--border);
+    transition: color .2s, transform .2s;
+  }
+  .overview-card:hover .oc-arrow { color: var(--accent); transform: translateX(4px); }
+
+  .tech-pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
+  .tech-pill {
+    background: var(--highlight);
+    color: var(--mid);
+    border: 1px solid var(--border);
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-size: 12.5px;
+    font-weight: 500;
+  }
+
+  /* Mobile toggle */
+  #mob-toggle {
+    display: none;
+    position: fixed;
+    bottom: 20px; right: 20px;
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    background: var(--mid);
+    color: #fff;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+    z-index: 200;
+    box-shadow: 0 4px 14px rgba(0,0,0,.2);
+  }
+
+  @media (max-width: 768px) {
+    #sidebar { transform: translateX(-100%); }
+    #sidebar.open { transform: none; }
+    #main { margin-left: 0; }
+    #content { padding: 28px 20px; }
+    .overview-grid { grid-template-columns: 1fr; }
+    #mob-toggle { display: flex; align-items: center; justify-content: center; }
+    #topbar { padding: 14px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav id="sidebar">
+  <div class="sidebar-logo">
+    <div class="badge">Capstone Project</div>
+    <h1>Pod-8 Banking App</h1>
+    <p>Technical Documentation</p>
+  </div>
+
+  <div class="nav-section-label">Navigation</div>
+
+  <!-- Overview -->
+  <div class="nav-team">
+    <button class="nav-team-btn active" onclick="showPage('overview', this)">
+      <span class="team-icon" style="background:#1a3a6b22">🏠</span>
+      Overview
+    </button>
+  </div>
+
+  <!-- Architecture -->
+  <div class="nav-team">
+    <button class="nav-team-btn" onclick="toggleNav(this,'nav-arch')">
+      <span class="team-icon" style="background:#2e6db422">📐</span>
+      Architecture Team
+      <span class="chevron">▶</span>
+    </button>
+    <div class="nav-sub" id="nav-arch">
+      <button class="nav-sub-item" onclick="showPage('arch-overview',this)">Team Overview</button>
+      <button class="nav-sub-item" onclick="showPage('arch-design',this)">Core Design Decisions</button>
+      <button class="nav-sub-item" onclick="showPage('arch-network',this)">Network Architecture</button>
+      <button class="nav-sub-item" onclick="showPage('arch-security',this)">Security Principles</button>
+    </div>
+  </div>
+
+  <!-- Infrastructure -->
+  <div class="nav-team">
+    <button class="nav-team-btn" onclick="toggleNav(this,'nav-infra')">
+      <span class="team-icon" style="background:#0d948822">🏗️</span>
+      Infrastructure Team
+      <span class="chevron">▶</span>
+    </button>
+    <div class="nav-sub" id="nav-infra">
+      <button class="nav-sub-item" onclick="showPage('infra-overview',this)">Team Overview</button>
+      <button class="nav-sub-item" onclick="showPage('infra-vpc',this)">VPC Module</button>
+      <button class="nav-sub-item" onclick="showPage('infra-networking',this)">Networking & VPC Endpoints</button>
+      <button class="nav-sub-item" onclick="showPage('infra-sg',this)">Security Groups</button>
+      <button class="nav-sub-item" onclick="showPage('infra-iam',this)">IAM Module</button>
+      <button class="nav-sub-item" onclick="showPage('infra-eks',this)">EKS Module</button>
+      <button class="nav-sub-item" onclick="showPage('infra-nodes',this)">EKS Node Group</button>
+      <button class="nav-sub-item" onclick="showPage('infra-issues',this)">Issues & Lessons</button>
+    </div>
+  </div>
+
+  <!-- Application -->
+  <div class="nav-team">
+    <button class="nav-team-btn" onclick="toggleNav(this,'nav-app')">
+      <span class="team-icon" style="background:#7c3aed22">📦</span>
+      Application Team
+      <span class="chevron">▶</span>
+    </button>
+    <div class="nav-sub" id="nav-app">
+      <button class="nav-sub-item" onclick="showPage('app-overview',this)">Team Overview</button>
+      <button class="nav-sub-item" onclick="showPage('app-provided',this)">What Was Provided</button>
+      <button class="nav-sub-item" onclick="showPage('app-repos',this)">Repository Structure</button>
+      <button class="nav-sub-item" onclick="showPage('app-work',this)">What the Team Did</button>
+    </div>
+  </div>
+
+  <!-- Deployment -->
+  <div class="nav-team">
+    <button class="nav-team-btn" onclick="toggleNav(this,'nav-dep')">
+      <span class="team-icon" style="background:#d9770622">🚀</span>
+      Deployment Team
+      <span class="chevron">▶</span>
+    </button>
+    <div class="nav-sub" id="nav-dep">
+      <button class="nav-sub-item" onclick="showPage('dep-overview',this)">Team Overview</button>
+      <button class="nav-sub-item" onclick="showPage('dep-dns',this)">DNS & Namecheap → Route53</button>
+      <button class="nav-sub-item" onclick="showPage('dep-gitops',this)">GitOps with ArgoCD</button>
+      <button class="nav-sub-item" onclick="showPage('dep-containers',this)">Container Strategy</button>
+      <button class="nav-sub-item" onclick="showPage('dep-tls',this)">Ingress & TLS</button>
+      <button class="nav-sub-item" onclick="showPage('dep-workflow',this)">Deployment Workflow</button>
+    </div>
+  </div>
+
+  <div class="sidebar-footer">
+    Pod-8 · AWS Cloud-Native · Terraform · EKS
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div id="main">
+  <div id="topbar">
+    <div class="breadcrumb" id="breadcrumb">🏠 <span>Overview</span></div>
+    <div class="topbar-tag">AWS · Kubernetes · DevOps</div>
+  </div>
+
+  <div id="content"></div>
+</div>
+
+<button id="mob-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+
+<script>
+// ─── PAGE DEFINITIONS ────────────────────────────────────────────────────────
+const pages = {
+
+  // ── OVERVIEW ──────────────────────────────────────────────────────────────
+  overview: {
+    breadcrumb: '🏠 Overview',
+    html: `
+      <div class="team-hero hero-exec" data-icon="🏦">
+        <div class="hero-label">Capstone Project · Technical Documentation</div>
+        <h2>Pod-8 Banking Application<br>on AWS</h2>
+        <p>A cloud-native banking platform built with Terraform, Amazon EKS, and GitOps — designed for security, scalability, and high availability.</p>
+      </div>
+
+      <p style="font-size:14px;color:var(--muted);line-height:1.75;margin-bottom:24px;">
+        This documentation captures the collaborative technical work of four teams. Use the sidebar to navigate between teams and click any section to expand its details.
+      </p>
+
+      <div class="sub-h">Technology Stack</div>
+      <div class="tech-pills">
+        <span class="tech-pill">⚛️ React</span>
+        <span class="tech-pill">☕ Spring Boot</span>
+        <span class="tech-pill">🗄️ DynamoDB</span>
+        <span class="tech-pill">☸️ Amazon EKS</span>
+        <span class="tech-pill">🏗️ Terraform</span>
+        <span class="tech-pill">🌐 Route53</span>
+        <span class="tech-pill">🔄 ArgoCD</span>
+        <span class="tech-pill">🔀 NGINX Ingress</span>
+        <span class="tech-pill">🔒 Let's Encrypt</span>
+      </div>
+
+      <div class="sub-h" style="margin-top:32px;">Teams</div>
+      <div class="overview-grid">
+        <div class="overview-card" onclick="showPage('arch-overview',null,'arch')">
+          <div class="oc-icon">📐</div>
+          <h3>Architecture Team</h3>
+          <p>System design, network topology, 3-tier architecture, and security standards.</p>
+          <span class="oc-arrow">→</span>
+        </div>
+        <div class="overview-card" onclick="showPage('infra-overview',null,'infra')">
+          <div class="oc-icon">🏗️</div>
+          <h3>Infrastructure Team</h3>
+          <p>Terraform IaC, AWS resource provisioning, EKS, IAM, VPC, and networking.</p>
+          <span class="oc-arrow">→</span>
+        </div>
+        <div class="overview-card" onclick="showPage('app-overview',null,'app')">
+          <div class="oc-icon">📦</div>
+          <h3>Application Team</h3>
+          <p>Repository management, private GitHub repos, and source code onboarding.</p>
+          <span class="oc-arrow">→</span>
+        </div>
+        <div class="overview-card" onclick="showPage('dep-overview',null,'dep')">
+          <div class="oc-icon">🚀</div>
+          <h3>Deployment Team</h3>
+          <p>GitOps with ArgoCD, DNS setup, TLS certificates, and CI/CD pipeline.</p>
+          <span class="oc-arrow">→</span>
+        </div>
+      </div>
+
+      <div class="sub-h" style="margin-top:8px;">Project Naming Convention</div>
+      <div class="callout">
+        <strong>Pattern:</strong> <code style="font-family:'DM Mono',monospace;">pod-8-banking-app-dev-&lt;resource&gt;</code><br>
+        <strong>Examples:</strong> pod-8-banking-app-dev-vpc · pod-8-banking-app-dev-eks · pod-8-banking-app-dev-public-subnet-1
+      </div>
+    `
+  },
+
+  // ── ARCHITECTURE ──────────────────────────────────────────────────────────
+  'arch-overview': {
+    breadcrumb: '📐 Architecture Team → Overview',
+    html: `
+      <div class="team-hero hero-arch" data-icon="📐">
+        <div class="hero-label">Architecture Team</div>
+        <h2>System Design &<br>Network Topology</h2>
+        <p>Defined the foundational design decisions, patterns, and boundaries for the entire banking application.</p>
+      </div>
+      <div class="section-card">
+        <button class="section-toggle open" onclick="toggleSection(this)">
+          <span class="s-icon" style="background:#e8f2fc">🎯</span>
+          <h3>Team Overview</h3><span class="s-chevron">▲</span>
+        </button>
+        <div class="section-body open">
+          <p>The Architecture Team was responsible for defining the foundational design decisions of the entire banking application. Their work established the standards, patterns, and boundaries within which all other teams operated.</p>
+          <p>Without a well-designed architecture, the infrastructure, deployment, and application layers could not function cohesively. The team produced a design that is scalable, maintainable, and production-ready.</p>
+          <div class="callout"><strong>Key principle:</strong> The modular approach — mirrored in the Terraform module structure — ensures each layer can evolve independently without breaking others.</div>
+        </div>
+      </div>
+    `
+  },
+
+  'arch-design': {
+    breadcrumb: '📐 Architecture Team → Core Design Decisions',
+    html: `
+      <div class="team-hero hero-arch" data-icon="🗺️">
+        <div class="hero-label">Architecture Team</div>
+        <h2>Core Architectural<br>Decisions</h2>
+        <p>The foundational choices that shaped the entire platform.</p>
+      </div>
+      <div class="section-card">
+        <button class="section-toggle open" onclick="toggleSection(this)">
+          <span class="s-icon" style="background:#e8f2fc">🏛️</span>
+          <h3>Key Decisions</h3><span class="s-chevron">▲</span>
+        </button>
+        <div class="section-body open">
+          <ul>
+            <li>Adopted a <strong>3-tier architecture</strong> (presentation, application, data) separating concerns and enabling independent scaling of each layer.</li>
+            <li>Selected a <strong>cloud-native, containerised approach</strong> using Amazon EKS to ensure portability and operational consistency.</li>
+            <li>Defined the <strong>multi-AZ deployment strategy</strong>, placing workloads across us-east-1a and us-east-1b for high availability.</li>
+            <li>Established the <strong>networking model</strong> using a custom VPC with segregated public, private application, and private database subnet tiers.</li>
+            <li>Enforced the <strong>principle of least privilege</strong> across all IAM roles — every component is limited to only the permissions it requires.</li>
+          </ul>
+        </div>
+      </div>
+    `
+  },
+
+  'arch-network': {
+    breadcrumb: '📐 Architecture Team → Network Architecture',
+    html: `
+      <div class="team-hero hero-arch" data-icon="🌐">
+        <div class="hero-label">Architecture Team</div>
+        <h2>Network Architecture</h2>
+        <p>Multi-AZ VPC design with segregated subnet tiers for security and availability.</p>
+      </div>
+      <div class="section-card">
+        <button class="section-toggle open" onclick="toggleSection(this)">
+          <span class="s-icon" style="background:#e8f2fc">🗂️</span>
+          <h3>VPC & Subnet Design</h3><span class="s-chevron">▲</span>
+        </button>
+        <div class="section-body open">
+          <p>The VPC uses the CIDR block <code style="font-family:'DM Mono',monospace;">192.168.0.0/16</code>, providing 65,536 private IP addresses distributed across six subnets in two availability zones.</p>
+          <table class="info-table">
+            <tr><th>Component</th><th>Value</th></tr>
+            <tr><td>VPC CIDR</td><td>192.168.0.0/16</td></tr>
+            <tr><td>Availability Zones</td><td>us-east-1a, us-east-1b</td></tr>
+            <tr><td>Public Subnets</td><td>2 — NAT Gateways & external load balancers</td></tr>
+            <tr><td>Private App Subnets</td><td>2 — EKS worker nodes & backend services</td></tr>
+            <tr><td>Private DB Subnets</td><td>2 — Data layer, future RDS/ElastiCache</td></tr>
+            <tr><td>Total Subnets</td><td>6</td></tr>
+          </table>
+        </div>
+      </div>
+    `
+  },
+
+  'arch-security': {
+    breadcrumb: '📐 Architecture Team → Security Principles',
+    html: `
+      <div class="team-hero hero-arch" data-icon="🔒">
+        <div class="hero-label">Architecture Team</div>
+        <h2>Security Architecture<br>Principles</h2>
+        <p>Defense-in-depth security controls across every layer of the platform.</p>
+      </div>
+      <div class="section-card">
+        <button class="section-toggle open" onclick="toggleSection(this)">
+          <span class="s-icon" style="background:#e8f2fc">🛡️</span>
+          <h3>Security Principles</h3><span class="s-chevron">▲</span>
+        </button>
+        <div class="section-body open">
+          <ul>
+            <li><strong>Worker nodes in private subnets</strong> — never directly exposed to the internet.</li>
+            <li><strong>Controlled load balancers</strong> — all inbound public traffic handled with defined security group rules.</li>
+            <li><strong>Database isolation</strong> — DB subnets fully isolated from public access, reachable only via private app subnets.</li>
+            <li><strong>VPC Endpoints</strong> — AWS service traffic (DynamoDB, S3, ECR) stays on the AWS backbone and never touches the public internet.</li>
+            <li><strong>IRSA</strong> — IAM Roles for Service Accounts allows Kubernetes pods to authenticate with AWS without storing credentials inside containers.</li>
+            <li><strong>TLS everywhere</strong> — all traffic encrypted in transit using Let's Encrypt certificates.</li>
+          </ul>
+          <div class="callout"><strong>Principle of Least Privilege:</strong> Every component receives only the permissions it absolutely needs — nothing more. This minimises the blast radius if any single component is ever compromised.</div>
+        </div>
+      </div>
+    `
+  },
+
+  // ── INFRASTRUCTURE ─────────────────────────────────────────────────────────
+  'infra-overview': {
+    breadcrumb: '🏗️ Infrastructure Team → Overview',
+    html: `
+      <div class="team-hero hero-infra" data-icon="🏗️">
+        <div class="hero-label">Infrastructure Team</div>
+        <h2>Terraform IaC &<br>AWS Provisioning</h2>
+        <p>Provisioned the entire AWS cloud environment using modular Terraform code — from VPC to EKS cluster.</p>
+      </div>
+      <div class="section-card">
+        <button class="section-toggle open" onclick="toggleSection(this)">
+          <span class="s-icon" style="background:#d1fae5">📋</span>
+          <h3>Terraform Module Structure</h3><span class="s-chevron">▲</span>
+        </button>
+        <div class="section-body open">
+          <p>The infrastructure was organised into discrete, reusable Terraform modules. Each module owns a specific layer and communicates with others through a structured outputs system.</p>
+          <table class="info-table">
+            <tr><th>Module</th><th>Responsibility</th></tr>
+            <tr><td>vpc</td><td>VPC, subnets, Internet Gateway, NAT Gateways, route tables</td></tr>
+            <tr><td>networking</td><td>VPC Endpoints for DynamoDB, S3, ECR</td></tr>
+            <tr><td>security-groups</td><td>Firewall rules for load balancers, EKS cluster, worker nodes</td></tr>
+            <tr><td>iam</td><td>IAM roles and policies for EKS, EC2 nodes, and backend IRSA</td></tr>
+            <tr><td>eks</td><td>EKS control plane, OIDC provider, CoreDNS, kube-proxy, vpc-cni</td></tr>
+            <tr><td>eks-node-group</td><td>EC2 worker nodes, Auto Scaling Group, node labels</td></tr>
+          </table>
+        </div>
+      </div>
+    `
+  },
+
+  'infra-vpc': {
+    breadcrumb: '🏗️ Infrastructure Team → VPC Module',
+    html: `
+      <div class="team-hero hero-infra" data-icon="🌐">
+        <div class="hero-label">Infrastructure Team · Module</div>
+        <h2>VPC Module</h2>
+        <p>Foundational networking layer — 21 AWS resources provisioned and verified.</p>
+      </div>
+      <div class="section-card">
+        <button class="section-toggle open" onclick="toggleSection(this)">
+          <span class="s-icon" style="background:#d1fae5">🔧</span>
+          <h3>What the Module Does</h3><span class="s-chevron">▲</span>
+        </button>
+        <div class="section-body open">
+          <ul>
+            <li>Provisioned a complete AWS VPC with 21 total resources including subnets, route tables, Elastic IPs, and NAT Gateways.</li>
+            <li>Deployed <strong>one NAT Gateway per availability zone</strong> to prevent a single AZ failure from disrupting internet access.</li>
+            <li>Configured DNS support and hostnames — required for EKS and Kubernetes service discovery.</li>
+            <li>Applied consistent resource tagging using Terraform locals and merge() for cost tracking and governance.</li>
+            <li>Used Kubernetes-specific subnet tags to integrate with EKS load balancer provisioning.</li>
+          </ul>
+          <div class="code-block">192.168.0.0/16  →  65,536 private IP addresses
+One NAT Gateway per AZ  →  High availability egress
+map_public_ip_on_launch = true  →  Public subnets</div>
+        </div>
+      </div>
+      <div class="section-card">
+        <button class="section-toggle open" onclick="toggleSection(this)">
+          <span class="s-icon" style="background:#d1fae5">✅</span>
+          <h3>Checkpoint 1 — Deployment Results</h3><span class="s-chevron">▲</span>
+        </button>
+        <div class="section-body open">
+          <table class="info-table">
+            <tr><th>Resource</th><th>Count</th><th>Status</th></tr>
+            <tr><td>VPC</td><td>1</td><td><span class="badge-ok">✓ Verified</span></td></tr>
+            <tr><td>Internet Gateway</td><td>1</td><td><span class="badge-ok">✓ Verified</span></td></tr>
+            <tr><td>Public Subnets</td><td>2</td><td><span class="badge-ok">✓ Verified</span></td></tr>
+            <tr><td>Private App Subnets</td><td>2</td><td><span class="badge-ok">✓ Verified</span></td></tr>
+            <tr><td>Private DB Subnets</td><td>2</td><td><span class="badge-ok">✓ Verified</span></td></tr>
+            <tr><td>Elastic IPs</td><td>2</td><td><span class="badge-ok">✓ Verified</span></td></tr>
+            <tr><td>NAT Gateways</td><td>2</td><td><span class="badge-ok">✓ Verified</span></td></tr>
+            <tr><td>Route Tables</td><td>3</td><td><span class="badge-ok">✓ Verified</span></td></tr>
+            <tr><td>Route Associations</td><td>6</td><td><span class="badge-ok">✓ Verified</span></td></tr>
+            <tr><td><strong>Total</strong></td><td><strong>21</strong></td><td><span class="badge-ok">✓ All Successful</span></td></tr>
+          </table>
+        </div>
+      </div>
+    `
+  },
+
+  'infra-networking': {
+    breadcrumb: '🏗️ Infrastructure Team → Networking & VPC Endpoints',
+    html: `
+      <div class="team-hero hero-infra" data-icon="🔗">
+        <div class="hero-label">Infrastructure Team · Module</div>
+        <h2>Networking &<br>VPC Endpoints</h2>
+        <p>Keeping AWS service traffic on the private backbone — never the public internet.</p>
+      </div>
+      <div class="section-card">
+        <button class="section-toggle open" onclick="toggleSection(this)">
+          <span class="s-icon" style="background:#d1fae5">🔒</span>
+          <h3>VPC Endpoints Created</h3><span class="s-chevron">▲</span>
+        </button>
+        <div class="section-body open">
+          <table class="info-table">
+            <tr><th>Service</th><th>Endpoint Type</th><th>Benefit</th></tr>
+            <tr><td>DynamoDB</td><td>Gateway</td><td>Free — DB traffic never uses NAT Gateway</td></tr>
+            <tr><td>S3</td><td>Gateway</td><td>Free — storage traffic on AWS backbone</td></tr>
+            <tr><td>ECR</td><td>Interface</td><td>Container image pulls stay private</td></tr>
+          </table>
+          <div class="callout"><strong>Why this matters for a banking app:</strong> Sensitive data traffic — database reads, image pulls — never traverses the public internet. This satisfies compliance requirements and reduces both risk and cost.</div>
+        </div>
+      </div>
+    `
+  },
+
+  'infra-sg': {
+    breadcrumb: '🏗️ Infrastructure Team → Security Groups',
+    html: `
+      <div class="team-hero hero-infra" data-icon="🛡️">
+        <div class="hero-label">Infrastructure Team · Module</div>
+        <h2>Security Groups</h2>
+        <p>Dedicated firewall rules for each infrastructure component.</p>
+      </div>
+      <div class="section-card">
+        <button class="section-toggle open" onclick="toggleSection(this)">
+          <span class="s-icon" style="background:#d1fae5">🔥</span>
+          <h3>Security Groups Created</h3><span class="s-chevron">▲</span>
+        </button>
+        <div class="section-body open">
+          <table class="info-table">
+            <tr><th>Security Group</th><th>Purpose</th></tr>
+            <tr><td>external_lb</td><td>Controls public internet traffic to the external load balancer</td></tr>
+            <tr><td>internal_lb</td><td>Controls internal application routing between services</td></tr>
+            <tr><td>eks_cluster</td><td>Restricts access to the Kubernetes API control plane</td></tr>
+            <tr><td>eks_nodes</td><td>Manages worker node communication including node-to-node traffic</td></tr>
+          </table>
+          <div class="sub-h">Key Concepts</div>
+          <ul>
+            <li><strong>ingress</strong> = inbound traffic rules. <strong>egress</strong> = outbound traffic rules.</li>
+            <li><strong>protocol = "-1"</strong> allows all protocols — typically used for unrestricted outbound.</li>
+            <li><strong>self = true</strong> allows resources sharing the same security group to communicate with each other (used for Kubernetes node-to-node traffic).</li>
+            <li>Kubernetes NodePort range: <code style="font-family:'DM Mono',monospace;">30000–32767</code></li>
+          </ul>
+        </div>
+      </div>
+    `
+  },
+
+  'infra-iam': {
+    breadcrumb: '🏗️ Infrastructure Team → IAM Module',
+    html: `
+      <div class="team-hero hero-infra" data-icon="🔑">
+        <div class="hero-label">Infrastructure Team · Module</div>
+        <h2>IAM Module</h2>
+        <p>Identity and access management — defining what every component is allowed to do.</p>
+      </div>
+      <div class="section-card">
+        <button class="section-toggle open" onclick="toggleSection(this)">
+          <span class="s-icon" style="background:#d1fae5">👤</span>
+          <h3>IAM Roles Created</h3><span class="s-chevron">▲</span>
+        </button>
+        <div class="section-body open">
+          <table class="info-table">
+            <tr><th>Role</th><th>Assumed By</th><th>Responsibility</th></tr>
+            <tr><td>eks_cluster_role</td><td>EKS Service</td><td>Manages cluster networking and integrations</td></tr>
+            <tr><td>eks_node_role</td><td>EC2 Worker Nodes</td><td>Allows nodes to join cluster and pull images</td></tr>
+            <tr><td>backend_irsa_role</td><td>Spring Boot Pods</td><td>Allows controlled DynamoDB access only</td></tr>
+          </table>
+        </div>
+      </div>
+      <div class="section-card">
+        <button class="section-toggle open" onclick="toggleSection(this)">
+          <span class="s-icon" style="background:#d1fae5">📖</span>
+          <h3>Key IAM Concepts</h3><span class="s-chevron">▲</span>
+        </button>
+        <div class="section-body open">
+          <div class="sub-h">Trust Policy vs Permission Policy</div>
+          <table class="info-table">
+            <tr><th>Policy Type</th><th>Defines</th></tr>
+            <tr><td>Trust Policy</td><td>WHO is allowed to assume the role (EKS, EC2, pods via OIDC)</td></tr>
+            <tr><td>Permission Policy</td><td>WHAT the role is allowed to do (read DynamoDB, pull images)</td></tr>
+          </table>
+          <div class="sub-h">IRSA — IAM Roles for Service Accounts</div>
+          <p>IRSA allows Kubernetes pods to securely access AWS services without storing any credentials inside containers. It uses OIDC to bridge Kubernetes service accounts with AWS IAM roles.</p>
+          <div class="callout"><strong>Principle of Least Privilege in action:</strong> The Spring Boot backend can read/write its DynamoDB tables but cannot access EC2, S3, Route53, or any other AWS service. Wildcard: <code style="font-family:'DM Mono',monospace;">table/pod-8-banking-app-dev-*</code></div>
+        </div>
+      </div>
+    `
+  },
+
+  'infra-eks': {
+    breadcrumb: '🏗️ Infrastructure Team → EKS Module',
+    html: `
+      <div class="team-hero hero-infra" data-icon="☸️">
+        <div class="hero-label">Infrastructure Team · Module</div>
+        <h2>EKS Module</h2>
+        <p>The Kubernetes control plane — the brain of the cluster.</p>
+      </div>
+      <div class="section-card">
+        <button class="section-toggle open" onclick="toggleSection(this)">
+          <span class="s-icon" style="background:#d1fae5">🧠</span>
+          <h3>Resources Created</h3><span class="s-chevron">▲</span>
+        </button>
+        <div class="section-body open">
+          <table class="info-table">
+            <tr><th>Resource</th><th>Purpose</th></tr>
+            <tr><td>aws_eks_cluster</td><td>Kubernetes control plane (AWS managed)</td></tr>
+            <tr><td>data.tls_certificate</td><td>Reads OIDC TLS certificate (does not create)</td></tr>
+            <tr><td>aws_iam_openid_connect_provider</td><td>Enables IRSA for pod IAM roles</td></tr>
+            <tr><td>aws_eks_addon (coredns)</td><td>Pod-to-pod DNS resolution</td></tr>
+            <tr><td>aws_eks_addon (kube-proxy)</td><td>Pod network routing</td></tr>
+            <tr><td>aws_eks_addon (vpc-cni)</td><td>Assigns real VPC IP addresses to pods</td></tr>
+          </table>
+          <div class="callout"><strong>EKS provisioning time:</strong> ~10–20 minutes (normal). VPC = ~30 seconds. NAT Gateway = ~1–2 minutes. Patience is required.</div>
+        </div>
+      </div>
+    `
+  },
+
+  'infra-nodes': {
+    breadcrumb: '🏗️ Infrastructure Team → EKS Node Group',
+    html: `
+      <div class="team-hero hero-infra" data-icon="💪">
+        <div class="hero-label">Infrastructure Team · Module</div>
+        <h2>EKS Node Group</h2>
+        <p>The EC2 worker nodes — the muscles that run your application containers.</p>
+      </div>
+      <div class="section-card">
+        <button class="section-toggle open" onclick="toggleSection(this)">
+          <span class="s-icon" style="background:#d1fae5">⚙️</span>
+          <h3>Node Configuration</h3><span class="s-chevron">▲</span>
+        </button>
+        <div class="section-body open">
+          <table class="info-table">
+            <tr><th>Setting</th><th>Value</th><th>Reason</th></tr>
+            <tr><td>Instance Type</td><td>t3.micro</td><td>Free Tier eligible</td></tr>
+            <tr><td>AMI Type</td><td>AL2_x86_64</td><td>AWS-optimised Linux for EKS</td></tr>
+            <tr><td>Capacity Type</td><td>ON_DEMAND</td><td>Reliable — no surprise termination</td></tr>
+            <tr><td>Desired Size</td><td>2</td><td>One node per AZ for high availability</td></tr>
+            <tr><td>Minimum Size</td><td>1</td><td>Cluster always remains alive</td></tr>
+            <tr><td>Maximum Size</td><td>4</td><td>Cost cap during autoscaling</td></tr>
+            <tr><td>Max Unavailable</td><td>1</td><td>Zero-downtime rolling updates</td></tr>
+          </table>
+          <div class="callout"><strong>Security:</strong> Nodes are deployed inside private subnets — never directly exposed to the internet. All inbound traffic flows through controlled load balancers.</div>
+        </div>
+      </div>
+    `
+  },
+
+  'infra-issues': {
+    breadcrumb: '🏗️ Infrastructure Team → Issues & Lessons',
+    html: `
+      <div class="team-hero hero-infra" data-icon="🔧">
+        <div class="hero-label">Infrastructure Team</div>
+        <h2>Issues Encountered<br>& Lessons Learned</h2>
+        <p>Real troubleshooting experiences from provisioning the AWS infrastructure.</p>
+      </div>
+      <div class="section-card">
+        <button class="section-toggle open" onclick="toggleSection(this)">
+          <span class="s-icon" style="background:#d1fae5">🚨</span>
+          <h3>Issues & Resolutions</h3><span class="s-chevron">▲</span>
+        </button>
+        <div class="section-body open">
+          <div class="issue-card">
+            <div class="issue-title">Issue 1 — Missing IAM Permissions</div>
+            <div class="issue-fix">teamlead-infrastructure user lacked AmazonEKSFullAccess, AmazonDynamoDBFullAccess, AmazonRoute53FullAccess, ElasticLoadBalancingFullAccess. Terraform failed during resource creation.<br><br><span class="fix-label">FIX</span>AWS account administrator attached the missing managed policies.</div>
+          </div>
+          <div class="issue-card">
+            <div class="issue-title">Issue 2 — Unsupported Node Instance Type</div>
+            <div class="issue-fix">Initial config used t3.medium (not Free Tier eligible), causing node launch failure.<br><br><span class="fix-label">FIX</span>Changed to t3.micro inside environments/dev/variables.tf.</div>
+          </div>
+          <div class="issue-card">
+            <div class="issue-title">Issue 3 — CoreDNS DEGRADED Status</div>
+            <div class="issue-fix">CoreDNS appeared to fail but the real cause was no healthy nodes existing — pods had nowhere to run. Many Kubernetes failures are cascading infrastructure failures from below.<br><br><span class="fix-label">FIX</span>Resolved automatically once the node group launched successfully with t3.micro.</div>
+          </div>
+        </div>
+      </div>
+      <div class="section-card">
+        <button class="section-toggle open" onclick="toggleSection(this)">
+          <span class="s-icon" style="background:#d1fae5">💡</span>
+          <h3>Key Lessons Learned</h3><span class="s-chevron">▲</span>
+        </button>
+        <div class="section-body open">
+          <div class="sub-h">Correct GitHub Workflow</div>
+          <div class="code-block">✅  Write → Commit → Push → Apply
+❌  Write → Apply → Push</div>
+          <p>Code is the source of truth. Push before applying so teammates see the latest state and deployments remain reproducible.</p>
+          <ul>
+            <li>Always run <code style="font-family:'DM Mono',monospace;">terraform plan</code> and review before applying — never apply blindly.</li>
+            <li>Validate IAM permissions early — missing permissions fail silently in unexpected places.</li>
+            <li>Always debug layer by layer — from infrastructure up to Kubernetes components.</li>
+          </ul>
+        </div>
+      </div>
+    `
+  },
+
+  // ── APPLICATION ────────────────────────────────────────────────────────────
+  'app-overview': {
+    breadcrumb: '📦 Application Team → Overview',
+    html: `
+      <div class="team-hero hero-app" data-icon="📦">
+        <div class="hero-label">Application Team</div>
+        <h2>Repository Management<br>& Source Onboarding</h2>
+        <p>Received pre-built application files, created private GitHub repositories, and onboarded code into the GitOps pipeline.</p>
+      </div>
+      <div class="section-card">
+        <button class="section-toggle open" onclick="toggleSection(this)">
+          <span class="s-icon" style="background:#ede9fe">📋</span>
+          <h3>Team Overview</h3><span class="s-chevron">▲</span>
+        </button>
+        <div class="section-body open">
+          <p>The Application Team was responsible for receiving the provided banking application source files and correctly onboarding them into a structured, private GitHub repository setup.</p>
+          <p>The frontend (React), backend (Spring Boot), and Kubernetes manifest files were supplied to the team as a starting point. The team focused on organising these files, creating the appropriate private repositories, and pushing the code so it was ready to be consumed by the Deployment Team's GitOps pipeline.</p>
+          <div class="callout"><strong>Important:</strong> The application was not developed from scratch. The team's contribution was repository management, organisation, and ensuring the code was correctly structured for the GitOps pipeline to consume.</div>
+        </div>
+      </div>
+    `
+  },
+
+  'app-provided': {
+    breadcrumb: '📦 Application Team → What Was Provided',
+    html: `
+      <div class="team-hero hero-app" data-icon="📁">
+        <div class="hero-label">Application Team</div>
+        <h2>What Was Provided</h2>
+        <p>Pre-built application components handed to the team as source files.</p>
+      </div>
+      <div class="section-card">
+        <button class="section-toggle open" onclick="toggleSection(this)">
+          <span class="s-icon" style="background:#ede9fe">📂</span>
+          <h3>Provided Components</h3><span class="s-chevron">▲</span>
+        </button>
+        <div class="section-body open">
+          <table class="info-table">
+            <tr><th>Component</th><th>Technology</th><th>Description</th></tr>
+            <tr><td>Frontend</td><td>React</td><td>Customer-facing banking web interface</td></tr>
+            <tr><td>Backend</td><td>Spring Boot (Java)</td><td>Banking application API and business logic</td></tr>
+            <tr><td>Database Config</td><td>DynamoDB</td><td>Table definitions and data access configuration</td></tr>
+            <tr><td>Kubernetes Manifests</td><td>YAML</td><td>Deployment, Service, and Ingress definitions</td></tr>
+          </table>
+        </div>
+      </div>
+    `
+  },
+
+  'app-repos': {
+    breadcrumb: '📦 Application Team → Repository Structure',
+    html: `
+      <div class="team-hero hero-app" data-icon="🐙">
+        <div class="hero-label">Application Team</div>
+        <h2>Repository Structure</h2>
+        <p>Three private GitHub repositories created to organise the application code.</p>
+      </div>
+      <div class="section-card">
+        <button class="section-toggle open" onclick="toggleSection(this)">
+          <span class="s-icon" style="background:#ede9fe">📁</span>
+          <h3>Private Repositories</h3><span class="s-chevron">▲</span>
+        </button>
+        <div class="section-body open">
+          <ul>
+            <li><strong>Frontend repository</strong> — holds the React application source code, ready to be built into a container image.</li>
+            <li><strong>Backend repository</strong> — holds the Spring Boot application source code, ready to be built and pushed to Amazon ECR.</li>
+            <li><strong>Kubernetes manifests repository</strong> — holds all deployment manifests, service definitions, and ingress configurations. This is the repository watched by ArgoCD.</li>
+          </ul>
+          <div class="callout"><strong>Why private?</strong> A banking application's source code must never be publicly accessible. Private repositories ensure only authorised team members and the deployment pipeline can access the code.</div>
+        </div>
+      </div>
+    `
+  },
+
+  'app-work': {
+    breadcrumb: '📦 Application Team → What the Team Did',
+    html: `
+      <div class="team-hero hero-app" data-icon="⚙️">
+        <div class="hero-label">Application Team</div>
+        <h2>What the Team Did</h2>
+        <p>Step-by-step actions taken to onboard the application into the GitOps pipeline.</p>
+      </div>
+      <div class="section-card">
+        <button class="section-toggle open" onclick="toggleSection(this)">
+          <span class="s-icon" style="background:#ede9fe">✅</span>
+          <h3>Actions Taken</h3><span class="s-chevron">▲</span>
+        </button>
+        <div class="section-body open">
+          <ol class="step-list">
+            <li>Reviewed and understood the structure of the provided frontend, backend, and Kubernetes manifest files.</li>
+            <li>Created three private repositories under the team's GitHub organisation — one each for frontend, backend, and Kubernetes manifests.</li>
+            <li>Pushed all provided source files into their respective repositories, establishing the initial commit history.</li>
+            <li>Ensured repository visibility was set to <strong>private</strong> in line with banking application security requirements.</li>
+            <li>Organised the Kubernetes manifest repository so ArgoCD could correctly reference and sync manifests into the EKS cluster.</li>
+            <li>Coordinated with the Deployment Team to confirm repository access and structure matched the GitOps pipeline expectations.</li>
+          </ol>
+          <div class="callout"><strong>Pipeline dependency:</strong> The Deployment Team's ArgoCD controller watches the Kubernetes manifests repository. Without the Application Team's correctly structured repo, no deployments could proceed.</div>
+        </div>
+      </div>
+    `
+  },
+
+  // ── DEPLOYMENT ─────────────────────────────────────────────────────────────
+  'dep-overview': {
+    breadcrumb: '🚀 Deployment Team → Overview',
+    html: `
+      <div class="team-hero hero-dep" data-icon="🚀">
+        <div class="hero-label">Deployment Team</div>
+        <h2>GitOps, DNS & CI/CD<br>Pipeline</h2>
+        <p>Built and managed the pipeline that delivers application code reliably into the Kubernetes cluster.</p>
+      </div>
+      <div class="section-card">
+        <button class="section-toggle open" onclick="toggleSection(this)">
+          <span class="s-icon" style="background:#fef3c7">📋</span>
+          <h3>Team Overview</h3><span class="s-chevron">▲</span>
+        </button>
+        <div class="section-body open">
+          <p>The Deployment Team was responsible for building and managing the pipeline that takes application code from the repositories and delivers it reliably into the Kubernetes cluster.</p>
+          <p>Using a GitOps methodology with ArgoCD, the team established a repeatable, auditable, and automated deployment process for both the React frontend and Spring Boot backend.</p>
+          <p>The team also handled DNS setup — connecting the project domain registered on Namecheap to AWS Route53, and configuring TLS certificates through Let's Encrypt.</p>
+        </div>
+      </div>
+    `
+  },
+
+  'dep-dns': {
+    breadcrumb: '🚀 Deployment Team → DNS & Route53',
+    html: `
+      <div class="team-hero hero-dep" data-icon="🌐">
+        <div class="hero-label">Deployment Team</div>
+        <h2>DNS Setup —<br>Namecheap → Route53</h2>
+        <p>Connecting the project domain to AWS infrastructure through DNS delegation and propagation.</p>
+      </div>
+      <div class="section-card">
+        <button class="section-toggle open" onclick="toggleSection(this)">
+          <span class="s-icon" style="background:#fef3c7">❓</span>
+          <h3>What is DNS Propagation?</h3><span class="s-chevron">▲</span>
+        </button>
+        <div class="section-body open">
+          <p>DNS propagation is the process by which updated DNS records spread across servers worldwide. When a domain's nameservers or DNS records are changed, it can take anywhere from a few minutes to 48 hours for those changes to be fully visible across the internet.</p>
+          <p>During this window, different users in different locations may resolve the domain to different IP addresses depending on which DNS servers they are using.</p>
+        </div>
+      </div>
+      <div class="section-card">
+        <button class="section-toggle open" onclick="toggleSection(this)">
+          <span class="s-icon" style="background:#fef3c7">⚙️</span>
+          <h3>Setup Process</h3><span class="s-chevron">▲</span>
+        </button>
+        <div class="section-body open">
+          <table class="info-table">
+            <tr><th>Step</th><th>Action</th><th>Tool</th></tr>
+            <tr><td>1</td><td>Register and manage domain</td><td>Namecheap</td></tr>
+            <tr><td>2</td><td>Create public hosted zone</td><td>Amazon Route53</td></tr>
+            <tr><td>3</td><td>Copy Route53 nameserver values (4 NS records)</td><td>Amazon Route53</td></tr>
+            <tr><td>4</td><td>Set custom nameservers on domain</td><td>Namecheap</td></tr>
+            <tr><td>5</td><td>Create DNS records pointing to load balancer</td><td>Amazon Route53</td></tr>
+            <tr><td>6</td><td>Verify global propagation</td><td>DNS checker tools</td></tr>
+            <tr><td>7</td><td>TLS certificate issued by Let's Encrypt</td><td>cert-manager</td></tr>
+          </table>
+          <div class="callout"><strong>Critical dependency:</strong> DNS must propagate successfully before Let's Encrypt can issue a TLS certificate — Let's Encrypt verifies domain ownership through DNS during the certificate signing process.</div>
+        </div>
+      </div>
+    `
+  },
+
+  'dep-gitops': {
+    breadcrumb: '🚀 Deployment Team → GitOps with ArgoCD',
+    html: `
+      <div class="team-hero hero-dep" data-icon="🔄">
+        <div class="hero-label">Deployment Team</div>
+        <h2>GitOps with ArgoCD</h2>
+        <p>Git as the single source of truth — automatic, auditable deployments.</p>
+      </div>
+      <div class="section-card">
+        <button class="section-toggle open" onclick="toggleSection(this)">
+          <span class="s-icon" style="background:#fef3c7">🔄</span>
+          <h3>How ArgoCD Works</h3><span class="s-chevron">▲</span>
+        </button>
+        <div class="section-body open">
+          <p>ArgoCD serves as the GitOps controller for the banking application. Rather than imperatively pushing deployments, ArgoCD continuously watches the Kubernetes manifests repository and reconciles the live cluster state with the desired state defined in code.</p>
+          <ul>
+            <li><strong>Git repository</strong> = single source of truth for all manifests and configurations.</li>
+            <li>Any change merged to the repo is <strong>automatically detected</strong> by ArgoCD and applied to the cluster.</li>
+            <li><strong>Drift detection</strong> ensures manual cluster changes are identified and reported.</li>
+            <li>Full deployment history is preserved in Git — <strong>reliable rollback</strong> to any previous state.</li>
+          </ul>
+        </div>
+      </div>
+    `
+  },
+
+  'dep-containers': {
+    breadcrumb: '🚀 Deployment Team → Container Strategy',
+    html: `
+      <div class="team-hero hero-dep" data-icon="🐳">
+        <div class="hero-label">Deployment Team</div>
+        <h2>Container Strategy</h2>
+        <p>Containerised applications stored and delivered through Amazon ECR.</p>
+      </div>
+      <div class="section-card">
+        <button class="section-toggle open" onclick="toggleSection(this)">
+          <span class="s-icon" style="background:#fef3c7">📦</span>
+          <h3>Container Setup</h3><span class="s-chevron">▲</span>
+        </button>
+        <div class="section-body open">
+          <ul>
+            <li>Both the React frontend and Spring Boot backend are containerised and stored in <strong>Amazon ECR</strong> (Elastic Container Registry).</li>
+            <li><strong>ECR Interface VPC Endpoints</strong> (provisioned by the Infrastructure Team) ensure image pulls stay on the AWS private network — never the public internet.</li>
+            <li>Container images follow a consistent versioning and tagging strategy aligned with the <code style="font-family:'DM Mono',monospace;">pod-8-banking-app</code> naming convention.</li>
+          </ul>
+        </div>
+      </div>
+    `
+  },
+
+  'dep-tls': {
+    breadcrumb: '🚀 Deployment Team → Ingress & TLS',
+    html: `
+      <div class="team-hero hero-dep" data-icon="🔒">
+        <div class="hero-label">Deployment Team</div>
+        <h2>Ingress & TLS</h2>
+        <p>NGINX Ingress Controller + Let's Encrypt for encrypted, routed traffic.</p>
+      </div>
+      <div class="section-card">
+        <button class="section-toggle open" onclick="toggleSection(this)">
+          <span class="s-icon" style="background:#fef3c7">🔒</span>
+          <h3>What is TLS?</h3><span class="s-chevron">▲</span>
+        </button>
+        <div class="section-body open">
+          <p><strong>TLS (Transport Layer Security)</strong> encrypts data sent between a user's browser and the server. Without it, data travels in plain text and can be read by anyone intercepting the connection. With it, data is encrypted and unreadable to anyone except the intended recipient.</p>
+          <div class="callout"><strong>Why it's non-negotiable for banking:</strong> Users send sensitive financial data. TLS is the industry standard and regulatory requirement for any application handling financial information.</div>
+        </div>
+      </div>
+      <div class="section-card">
+        <button class="section-toggle open" onclick="toggleSection(this)">
+          <span class="s-icon" style="background:#fef3c7">🌐</span>
+          <h3>Ingress & Certificate Setup</h3><span class="s-chevron">▲</span>
+        </button>
+        <div class="section-body open">
+          <ul>
+            <li><strong>NGINX Ingress Controller</strong> manages routing of external traffic into the cluster, directing requests to the correct backend services.</li>
+            <li><strong>Let's Encrypt</strong> issues and automatically renews TLS certificates, ensuring all client-to-server communication is encrypted.</li>
+            <li><strong>Route53</strong> manages DNS records, directing external traffic to the correct load balancer endpoints.</li>
+          </ul>
+        </div>
+      </div>
+    `
+  },
+
+  'dep-workflow': {
+    breadcrumb: '🚀 Deployment Team → Deployment Workflow',
+    html: `
+      <div class="team-hero hero-dep" data-icon="🔁">
+        <div class="hero-label">Deployment Team</div>
+        <h2>Deployment Workflow</h2>
+        <p>End-to-end pipeline from code commit to live application.</p>
+      </div>
+      <div class="section-card">
+        <button class="section-toggle open" onclick="toggleSection(this)">
+          <span class="s-icon" style="background:#fef3c7">🔁</span>
+          <h3>Full Pipeline Steps</h3><span class="s-chevron">▲</span>
+        </button>
+        <div class="section-body open">
+          <ol class="step-list">
+            <li>Developer commits and pushes application code to the private GitHub repository.</li>
+            <li>Container images are built and pushed to Amazon ECR.</li>
+            <li>Kubernetes manifests are updated with the new image tag.</li>
+            <li>ArgoCD detects the change in the manifests repository.</li>
+            <li>ArgoCD synchronises the cluster — rolling out the new pods with zero downtime.</li>
+            <li>Health checks confirm the new deployment is running successfully.</li>
+          </ol>
+          <div class="sub-h">High Availability Deployment</div>
+          <p>All application deployments are configured with at least two replicas, spread across the two availability zones. The <code style="font-family:'DM Mono',monospace;">max_unavailable: 1</code> node group setting ensures zero-downtime rolling updates at the infrastructure level as well.</p>
+        </div>
+      </div>
+    `
+  }
+};
+
+// ─── FUNCTIONS ────────────────────────────────────────────────────────────────
+function toggleNav(btn, subId) {
+  const sub = document.getElementById(subId);
+  const isOpen = sub.classList.contains('open');
+  // close all
+  document.querySelectorAll('.nav-sub').forEach(s => s.classList.remove('open'));
+  document.querySelectorAll('.nav-team-btn').forEach(b => { b.classList.remove('open'); b.classList.remove('active'); });
+  if (!isOpen) {
+    sub.classList.add('open');
+    btn.classList.add('open');
+  }
+  btn.classList.add('active');
+}
+
+function toggleSection(btn) {
+  const body = btn.nextElementSibling;
+  btn.classList.toggle('open');
+  body.classList.toggle('open');
+}
+
+let activeSubItem = null;
+
+function showPage(pageId, el, navGroup) {
+  const page = pages[pageId];
+  if (!page) return;
+
+  // Render
+  document.getElementById('content').innerHTML = page.html;
+  document.getElementById('breadcrumb').innerHTML = page.breadcrumb;
+
+  // Re-init open sections
+  document.querySelectorAll('.section-toggle.open').forEach(btn => {
+    btn.nextElementSibling.classList.add('open');
+  });
+
+  // Sidebar active state
+  if (activeSubItem) activeSubItem.classList.remove('active');
+  if (el && el.classList.contains('nav-sub-item')) {
+    el.classList.add('active');
+    activeSubItem = el;
+  }
+
+  // Open correct nav group
+  if (navGroup) {
+    const groupMap = { arch:'nav-arch', infra:'nav-infra', app:'nav-app', dep:'nav-dep' };
+    const subEl = document.getElementById(groupMap[navGroup]);
+    if (subEl) {
+      subEl.classList.add('open');
+      subEl.previousElementSibling.classList.add('open','active');
+    }
+  }
+
+  // Close mobile sidebar
+  document.getElementById('sidebar').classList.remove('open');
+
+  // Scroll top
+  window.scrollTo(0,0);
+}
+
+// Init
+showPage('overview', null);
+</script>
+</body>
+</html>
